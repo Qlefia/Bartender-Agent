@@ -4,7 +4,6 @@ from vertexai import agent_engines
 from google.adk.sessions import VertexAiSessionService
 from dotenv import load_dotenv
 import json
-
 import asyncio
 
 
@@ -72,6 +71,7 @@ queries = [
     "The report mentions significant investments in AI. What specific connection is drawn between these AI investments and the company's expectations regarding future capital expenditures?",
     "Thanks, I got all the information I need. Goodbye!",
 ]
+
 
 for query in queries:
     print(f"\n[user]: {query}")

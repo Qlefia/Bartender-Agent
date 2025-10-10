@@ -1,0 +1,50 @@
+---
+alwaysApply: true
+---
+Write clear, professional comments only when necessary to explain complex logic, non-obvious behavior, critical business rules, or important architectural decisions. Follow these guidelines:
+
+Avoid obvious comments - Don't state what the code clearly does
+
+Focus on "why" not "what" - Explain reasoning behind non-intuitive implementations
+
+Comment complex algorithms - Document non-trivial logic or performance considerations
+
+Note business logic constraints - Explain domain-specific rules or requirements
+
+Identify workarounds - Document temporary fixes or known limitations
+
+Use proper English - Write in complete sentences with correct grammar
+
+Never use emojis - Maintain professional tone at all times
+
+Keep comments concise - Be brief but informative when comments are needed
+
+Bad example:
+const x = 5; // set x to 5
+Good example:
+// Using 5ms debounce to balance performance and UX responsiveness
+// based on user testing results from Q3 2024
+const DEBOUNCE_DELAY = 5;
+When to comment:
+
+Complex regular expressions
+
+Non-obvious performance optimizations
+
+Workarounds for third-party library issues
+
+Business rules that can't be inferred from code
+
+Security considerations
+
+When to avoid comments:
+
+Self-explanatory function names
+
+Simple variable assignments
+
+Obvious loop structures
+
+Standard API calls with clear purposes
+
+Always assume the reader understands programming fundamentals but may lack context about specific business requirements or architectural decisions.

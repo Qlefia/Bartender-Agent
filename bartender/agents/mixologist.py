@@ -19,6 +19,12 @@ from google.adk.agents import Agent
 from google.adk.tools.retrieval.vertex_ai_rag_retrieval import VertexAiRagRetrieval
 from vertexai.preview import rag
 from ..prompts import get_mixologist_instructions
+from ..callbacks import (
+    validate_orchestrator_params,
+    log_agent_execution,
+    log_tool_execution,
+)
+from ..schemas import CocktailRequest, CocktailResponse
 
 
 def create_mixologist_agent() -> Agent:
@@ -28,7 +34,7 @@ def create_mixologist_agent() -> Agent:
     and techniques using RAG retrieval. It combines traditional techniques with creative flair.
 
     Returns:
-        Agent: Configured Mixologist agent with RAG search capabilities
+        Agent: Configured Mixologist agent with RAG search capabilities, schemas, and callbacks
     """
     # Create RAG retrieval tool for cocktail knowledge
     cocktail_rag_retrieval = VertexAiRagRetrieval(
@@ -54,4 +60,10 @@ def create_mixologist_agent() -> Agent:
         description="Creates unique cocktail recipes and searches existing recipes for inspiration",
         instruction=get_mixologist_instructions(),
         tools=[cocktail_rag_retrieval],
+        input_schema=CocktailRequest,
+        output_schema=CocktailResponse,
+        output_key="cocktail_recipe",
+        before_tool_callback=validate_orchestrator_params,
+        after_agent_callback=log_agent_execution,
+        after_tool_callback=log_tool_execution,
     )

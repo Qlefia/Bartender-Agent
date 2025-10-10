@@ -16,8 +16,13 @@
 
 import os
 from google.adk.agents import Agent
-from google.adk.tools import google_search
 from ..prompts import get_inspiration_search_instructions
+from ..callbacks import (
+    validate_orchestrator_params,
+    log_agent_execution,
+    log_tool_execution,
+)
+from ..schemas import InspirationSearchRequest, InspirationSearchResponse
 
 
 def create_inspiration_search_agent() -> Agent:
@@ -27,12 +32,18 @@ def create_inspiration_search_agent() -> Agent:
     and current trends to inspire cocktail creation.
 
     Returns:
-        Agent: Configured Inspiration Search agent
+        Agent: Configured Inspiration Search agent with schemas and callbacks
     """
     return Agent(
         name="inspiration_search_agent",
         model=os.environ.get("INSPIRATION_SEARCH_MODEL", "gemini-2.5-flash"),
         description="Searches for cultural references, character styles, and cocktail trends",
         instruction=get_inspiration_search_instructions(),
-        tools=[google_search],
+        tools=[],  # No tools - relies on model's built-in search capabilities
+        input_schema=InspirationSearchRequest,
+        output_schema=InspirationSearchResponse,
+        output_key="inspiration_results",
+        before_tool_callback=validate_orchestrator_params,
+        after_agent_callback=log_agent_execution,
+        after_tool_callback=log_tool_execution,
     )
