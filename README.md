@@ -1,5 +1,10 @@
 # Professional Bartender Agent System
 
+[![ADK](https://img.shields.io/badge/ADK-Google%20Agent%20Development%20Kit-blue)](https://cloud.google.com/vertex-ai/generative-ai/docs/agent-builder/overview)
+[![License](https://img.shields.io/badge/License-Apache%202.0-green.svg)](https://opensource.org/licenses/Apache-2.0)
+[![Python](https://img.shields.io/badge/Python-3.9%2B-blue)](https://www.python.org/)
+[![Vertex AI](https://img.shields.io/badge/Vertex%20AI-Google%20Cloud-orange)](https://cloud.google.com/vertex-ai)
+
 ## Overview
 
 This is a sophisticated multi-agent system for professional cocktail creation and mixology assistance. The system consists of a Master Bartender Orchestrator that coordinates specialized agents to create perfect cocktails based on user requests, images, character styles, and cultural references.
