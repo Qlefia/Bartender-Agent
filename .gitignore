@@ -198,6 +198,7 @@ Thumbs.db
 
 # IDE files
 .idea/
+.cursor/
 *.swp
 *.swo
 *~
