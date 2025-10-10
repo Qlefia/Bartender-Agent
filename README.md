@@ -203,7 +203,7 @@ You can run the agent using the following commands from the root project directo
 1.  Run agent in CLI:
 
     ```bash
-    adk run rag
+    adk run bartender
     ```
 
 2.  Run agent with Web UI:
@@ -268,7 +268,7 @@ _[Orchestrator coordinates: Mixologist Agent → Calculator Agent]_
 
 ## Evaluating the Agent
 
-The evaluation can be run from the `RAG` directory using
+The evaluation can be run from the `eval` directory using
 the `pytest` module:
 
 ```
