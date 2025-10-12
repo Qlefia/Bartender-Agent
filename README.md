@@ -28,7 +28,7 @@ The system features a Master Bartender Orchestrator that coordinates four specia
 1. **Vision Analyzer Agent** - Analyzes images for cocktail inspiration
 2. **Inspiration Search Agent** - Finds cultural references and current trends
 3. **Mixologist Agent** - Creates unique cocktail recipes and searches existing recipes for inspiration
-4. **Calculator Agent** - Handles recipe mathematics and scaling
+4. **Dosator Agent** - Handles recipe mathematics and scaling
 
 ### Key Features
 
@@ -106,7 +106,7 @@ The system features a Master Bartender Orchestrator that coordinates four specia
     VISION_ANALYZER_MODEL=gemini-2.5-flash
     INSPIRATION_SEARCH_MODEL=gemini-2.5-flash
     MIXOLOGIST_MODEL=gemini-2.5-flash
-    CALCULATOR_MODEL=gemini-2.5-flash
+    DOSATOR_MODEL=gemini-2.5-flash
     ```
 
     See `ENVIRONMENT_VARIABLES.md` for detailed model recommendations and configuration options.
@@ -261,7 +261,7 @@ User: Scale this Margarita recipe to serve 15 people for a party.
 
 Agent: I'll help you scale the Margarita recipe for your party.
 
-_[Orchestrator coordinates: Mixologist Agent → Calculator Agent]_
+_[Orchestrator coordinates: Mixologist Agent → Dosator Agent]_
 
 **Scaled Margarita Recipe (15 servings):**
 
@@ -397,7 +397,7 @@ You can customize system instructions for each agent by modifying the prompt fun
 - `get_vision_analyzer_instructions()` - Image analysis behavior
 - `get_inspiration_search_instructions()` - Cultural reference search
 - `get_mixologist_instructions()` - Recipe creation and search behavior
-- `get_calculator_instructions()` - Mathematical operations
+- `get_dosator_instructions()` - Mathematical operations
 
 ### Customize RAG Engine
 

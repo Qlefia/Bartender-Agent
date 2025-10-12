@@ -12,12 +12,12 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Calculator Agent for cocktail recipe mathematics and scaling."""
+"""Dosator Agent for cocktail recipe mathematics and scaling."""
 
 import os
 from google.adk.agents import Agent
 from google.adk.tools import FunctionTool
-from ..prompts import get_calculator_instructions
+from ..prompts import get_dosator_instructions
 from ..callbacks import (
     validate_orchestrator_params,
     log_agent_execution,
@@ -134,14 +134,14 @@ def calculate_alcohol_content(volume_ml: float, abv_percent: float) -> dict:
     }
 
 
-def create_calculator_agent() -> Agent:
-    """Create the Calculator agent.
+def create_dosator_agent() -> Agent:
+    """Create the Dosator agent.
 
     This agent handles mathematical operations for cocktail recipes including
     scaling, unit conversions, and alcohol content calculations.
 
     Returns:
-        Agent: Configured Calculator agent with input/output schemas and callbacks
+        Agent: Configured Dosator agent with input/output schemas and callbacks
     """
     # Create function tools for mathematical operations
     scale_tool = FunctionTool(func=scale_recipe)
@@ -149,10 +149,10 @@ def create_calculator_agent() -> Agent:
     alcohol_tool = FunctionTool(func=calculate_alcohol_content)
 
     return Agent(
-        name="calculator_agent",
-        model=os.environ.get("CALCULATOR_MODEL", "gemini-2.5-flash"),
+        name="dosator_agent",
+        model=os.environ.get("DOSATOR_MODEL", "gemini-2.5-flash"),
         description="Handles cocktail recipe mathematics, scaling, and calculations",
-        instruction=get_calculator_instructions(),
+        instruction=get_dosator_instructions(),
         tools=[scale_tool, convert_tool, alcohol_tool],
         input_schema=CalculationRequest,
         output_schema=CalculationResponse,

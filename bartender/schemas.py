@@ -28,42 +28,48 @@ class InspirationType(str, Enum):
     VISION_ANALYSIS = "vision_analysis"
     ANALYSIS_AND_CHARACTER = "analysis_and_character"
     CHARACTER_AND_ART = "character_and_art"
-    CHARACTER_AND_IMAGE = "character_and_image"
 
 
 class CocktailRequest(BaseModel):
     """Input schema for cocktail creation requests."""
 
     inspiration_type: str = Field(
-        description="Type of inspiration: image, character, or recipe"
+        description="Type of inspiration: image, character, recipe, vision_analysis, analysis_and_character, or character_and_art"
     )
-    user_input: str = Field(description="User's specific request or description")
+    user_input: str = Field(
+        description="User's specific request or description (can be JSON string with detailed cocktail parameters)"
+    )
 
 
 class CocktailResponse(BaseModel):
     """Output schema for cocktail creation responses."""
 
-    cocktail_name: str = Field(description="Name of the created cocktail")
-    concept: str = Field(description="Concept or theme behind the cocktail")
+    cocktail_name: str = Field(description="Evocative name that reflects the concept")
+    concept: str = Field(
+        description="Brief 1-2 sentence narrative explaining the drink's story and connection to inspiration"
+    )
     ingredients: List[str] = Field(
-        description="List of ingredients with precise measurements"
+        description="Precise list of ingredients with measurements in ml, specifying brands and house-made components"
     )
-    instructions: str = Field(description="Step-by-step preparation instructions")
-    glassware: str = Field(description="Recommended glassware for serving")
-    garnish: str = Field(description="Recommended garnish for the cocktail")
+    preparation_instructions: str = Field(
+        description="Clear, step-by-step preparation instructions with specific techniques"
+    )
+    glassware: str = Field(
+        description="Specific glassware type (e.g., 'Chilled Rocks glass or any short tumbler you have')"
+    )
+    garnish: str = Field(
+        description="Garnish description and its purpose (functional, aromatic, edible)"
+    )
     flavor_profile: str = Field(
-        description="Description of the cocktail's flavor profile"
+        description="Short, evocative description of the taste and texture journey"
     )
-    difficulty: str = Field(
-        description="Difficulty level of preparation (e.g., Easy, Medium, Hard)"
-    )
-    prep_time: str = Field(description="Estimated preparation time")
-    notes: Optional[str] = Field(
-        default=None, description="Special notes or connection to the inspiration"
-    )
-    references: Optional[List[str]] = Field(
+    home_friendly_adaptation: Optional[str] = Field(
         default=None,
-        description="References to any existing recipes that inspired the creation",
+        description="Home-friendly adaptations including ingredient swaps and technique simplifications (if applicable)",
+    )
+    connection_to_inspiration: Optional[str] = Field(
+        default=None,
+        description="Final note explicitly linking 2-3 key choices back to the original analysis",
     )
 
 
@@ -75,26 +81,51 @@ class VisionAnalysisRequest(BaseModel):
     )
 
 
-class VisionAnalysisResponse(BaseModel):
-    """Output schema for vision analysis responses."""
+class ObjectiveVisualDecomposition(BaseModel):
+    """Part 1: Objective visual analysis without interpretation."""
 
-    primary_color_scheme: str = Field(
-        description="Dominant color palette observed in the image"
+    color_palette: str = Field(
+        description="Dominant colors with descriptive names (e.g., 'Deep Indigo,' 'Burnt Orange')"
     )
-    mood_atmosphere: str = Field(
-        description="Inferred mood and atmosphere from the visual elements"
+    composition_subject: str = Field(
+        description="Main focus, background, and arrangement of elements (symmetrical, chaotic, minimalist)"
     )
-    key_visual_elements: List[str] = Field(
-        description="Key visual elements that could inspire cocktail design"
+    lighting_atmosphere: str = Field(
+        description="Light source, quality, and resulting atmosphere (Mysterious, Energetic, Serene, etc.)"
     )
-    suggested_flavor_profiles: List[str] = Field(
-        description="Suggested flavor profiles based on colors and mood"
+    key_textures_patterns: str = Field(
+        description="Visible textures and patterns (e.g., 'Rough-hewn wood,' 'glossy silk')"
     )
-    recommended_glassware_style: str = Field(
-        description="Recommended glassware style based on the aesthetic"
+    character_indicator: str = Field(
+        description="CHARACTER DETECTED: [description] or NO CHARACTER DETECTED"
     )
-    presentation_suggestions: str = Field(
-        description="Presentation and serving suggestions based on visual style"
+
+
+class ConceptualTranslationForMixology(BaseModel):
+    """Part 2: Creative translation of visual elements into cocktail concepts."""
+
+    core_concept_narrative: str = Field(
+        description="Single powerful concept for the drink with 'Because...' justification"
+    )
+    flavor_aroma_profile: str = Field(
+        description="Flavor profiles with justification linking back to specific visual observations"
+    )
+    texture_mouthfeel: str = Field(
+        description="Proposed texture with justification and suggested techniques"
+    )
+    glassware_presentation_style: str = Field(
+        description="Recommended glassware and garnish with justification"
+    )
+
+
+class VisionAnalysisResponse(BaseModel):
+    """Output schema for vision analysis responses with two-stage structure."""
+
+    objective_visual_decomposition: ObjectiveVisualDecomposition = Field(
+        description="Part 1: Objective description of what is visually present"
+    )
+    conceptual_translation_for_mixology: ConceptualTranslationForMixology = Field(
+        description="Part 2: Creative translation into actionable cocktail concepts"
     )
 
 
@@ -106,29 +137,54 @@ class InspirationSearchRequest(BaseModel):
     )
 
 
-class InspirationSearchResponse(BaseModel):
-    """Output schema for inspiration search responses."""
+class InDepthNarrativeCulturalDeconstruction(BaseModel):
+    """Part 1: In-depth narrative and cultural deconstruction."""
 
-    character_theme_analysis: str = Field(
-        description="Analysis of the character or theme"
+    core_essence_identity: str = Field(
+        description="Fundamental truth of the character or concept in one sentence."
     )
-    associated_colors_aesthetics: List[str] = Field(
-        description="Associated colors and aesthetics"
+    defining_traits_duality: str = Field(
+        description="Key personality traits, core conflicts, or dualities."
     )
-    flavor_profile_suggestions: List[str] = Field(
-        description="Flavor profile suggestions"
+    symbolism_key_motifs: str = Field(
+        description="Recurring symbols, objects, colors, or themes."
     )
-    cultural_historical_context: Optional[str] = Field(
-        default=None, description="Cultural or historical context found"
+    sensory_world: str = Field(
+        description="Sounds, smells, textures, and tastes associated with the inspiration."
     )
-    modern_interpretations: Optional[str] = Field(
-        default=None, description="Modern interpretations or twists"
+    cultural_context: str = Field(
+        description="Origin, genre, or artistic movement of the inspiration."
     )
-    presentation_styling_ideas: str = Field(
-        description="Presentation and styling ideas"
+
+
+class CreativeSynthesisForMixology(BaseModel):
+    """Part 2: Creative synthesis of narrative elements into cocktail concepts."""
+
+    liquid_metaphor_core_concept: str = Field(
+        description="Central narrative for the cocktail with 'Because...' justification."
     )
-    search_results_summary: Optional[str] = Field(
-        default=None, description="Summary of search results"
+    flavor_profile_character_arc: str = Field(
+        description="Flavor profile with justification linking to character arc or narrative."
+    )
+    ingredients_as_symbols: str = Field(
+        description="Recommended ingredients as symbols with 'Because...' justification."
+    )
+    technique_as_narrative_element: str = Field(
+        description="Suggested techniques as narrative elements with 'Because...' justification."
+    )
+    presentation_as_embodiment: str = Field(
+        description="Presentation ideas with 'Because...' justification."
+    )
+
+
+class InspirationSearchResponse(BaseModel):
+    """Output schema for inspiration search responses with two-stage structure."""
+
+    in_depth_narrative_cultural_deconstruction: (
+        InDepthNarrativeCulturalDeconstruction
+    ) = Field(description="Part 1: Objective deconstruction of the inspiration.")
+    creative_synthesis_for_mixology: CreativeSynthesisForMixology = Field(
+        description="Part 2: Creative translation into actionable cocktail concepts."
     )
 
 

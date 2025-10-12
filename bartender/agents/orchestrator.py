@@ -17,18 +17,16 @@
 import os
 from google.adk.agents import Agent
 from google.adk.tools.agent_tool import AgentTool
-from google.adk.tools import FunctionTool
 from ..prompts import get_orchestrator_instructions
 from ..callbacks import (
     validate_orchestrator_params,
     log_agent_execution,
     log_tool_execution,
 )
-from ..tools.datetime_tool import get_current_time
 from .vision_analyzer import create_vision_analyzer
 from .inspiration_search import create_inspiration_search_agent
 from .mixologist import create_mixologist_agent
-from .calculator import create_calculator_agent
+from .dosator import create_dosator_agent
 
 
 def create_orchestrator_agent() -> Agent:
@@ -44,16 +42,13 @@ def create_orchestrator_agent() -> Agent:
     vision_analyzer = create_vision_analyzer()
     inspiration_search = create_inspiration_search_agent()
     mixologist = create_mixologist_agent()
-    calculator = create_calculator_agent()
+    dosator = create_dosator_agent()
 
     # Wrap agents as tools for the orchestrator
     vision_tool = AgentTool(agent=vision_analyzer)
     inspiration_tool = AgentTool(agent=inspiration_search)
     mixologist_tool = AgentTool(agent=mixologist)
-    calculator_tool = AgentTool(agent=calculator)
-
-    # Create datetime tool
-    time_tool = FunctionTool(func=get_current_time)
+    dosator_tool = AgentTool(agent=dosator)
 
     return Agent(
         name="master_bartender_orchestrator",
@@ -64,8 +59,7 @@ def create_orchestrator_agent() -> Agent:
             vision_tool,
             inspiration_tool,
             mixologist_tool,
-            calculator_tool,
-            time_tool,
+            dosator_tool,
         ],
         before_tool_callback=validate_orchestrator_params,
         after_agent_callback=log_agent_execution,

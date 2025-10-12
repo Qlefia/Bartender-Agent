@@ -40,9 +40,9 @@ INSPIRATION_SEARCH_MODEL=gemini-2.5-flash
 # Recommended: gemini-2.5-flash, gemini-2.5-pro (for creativity and search)
 MIXOLOGIST_MODEL=gemini-2.5-flash
 
-# Calculator Agent - Handles recipe mathematics and scaling
+# Dosator Agent - Handles recipe mathematics and scaling
 # Recommended: gemini-2.5-flash (sufficient for calculations)
-CALCULATOR_MODEL=gemini-2.5-flash
+DOSATOR_MODEL=gemini-2.5-flash
 ```
 
 ## Model Recommendations
@@ -55,7 +55,7 @@ ORCHESTRATOR_MODEL=gemini-2.5-pro
 VISION_ANALYZER_MODEL=gemini-2.0-flash-exp  # Best vision model
 INSPIRATION_SEARCH_MODEL=gemini-2.5-pro
 MIXOLOGIST_MODEL=gemini-2.5-pro  # Better creativity and search
-CALCULATOR_MODEL=gemini-2.5-flash
+DOSATOR_MODEL=gemini-2.5-flash
 ```
 
 ### For Development/Testing (Cost-Effective)
@@ -66,7 +66,7 @@ ORCHESTRATOR_MODEL=gemini-2.5-flash
 VISION_ANALYZER_MODEL=gemini-2.0-flash-exp  # Best vision model
 INSPIRATION_SEARCH_MODEL=gemini-2.5-flash
 MIXOLOGIST_MODEL=gemini-2.5-flash
-CALCULATOR_MODEL=gemini-2.5-flash
+DOSATOR_MODEL=gemini-2.5-flash
 ```
 
 ### For Maximum Quality
@@ -77,7 +77,7 @@ ORCHESTRATOR_MODEL=gemini-2.5-pro
 VISION_ANALYZER_MODEL=gemini-2.0-flash-exp  # Best vision model
 INSPIRATION_SEARCH_MODEL=gemini-2.5-pro
 MIXOLOGIST_MODEL=gemini-2.5-pro
-CALCULATOR_MODEL=gemini-2.5-pro
+DOSATOR_MODEL=gemini-2.5-pro
 ```
 
 ## Model Capabilities
@@ -121,7 +121,7 @@ CALCULATOR_MODEL=gemini-2.5-pro
    VISION_ANALYZER_MODEL=gemini-2.5-flash
    INSPIRATION_SEARCH_MODEL=gemini-2.5-flash
    MIXOLOGIST_MODEL=gemini-2.5-flash
-   CALCULATOR_MODEL=gemini-2.5-flash
+   DOSATOR_MODEL=gemini-2.5-flash
    ```
 
 3. **Verify your configuration:**
