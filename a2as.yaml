@@ -1,0 +1,384 @@
+manifest:
+  version: "0.1.3"
+  schema: https://a2as.org/cert/schema
+  subject:
+    name: qlefia/bartender-agent
+    source: https://github.com/qlefia/bartender-agent
+    branch: main
+    commit: "e137a448"
+    scope: [bartender/agent.py, bartender/agents/creative_generator.py, bartender/agents/dosator.py, bartender/agents/inspiration_search.py,
+      bartender/agents/mixologist.py, bartender/agents/orchestrator.py, bartender/agents/vision_analyzer.py, bartender/callbacks.py,
+      bartender/examples.py, deployment/deploy.py]
+  issued:
+    by: A2AS.org
+    at: '2026-02-11T16:57:28Z'
+    url: https://a2as.org/certified/agents/qlefia/bartender-agent
+  signatures:
+    digest: sha256:zXAqkL5fkGRWGzuVgyMkay_AVP6THASzqsFDtwGdKVk
+    key: ed25519:3LexuX5IREcS0qWjf1KH4V8vayf5a3QnMlsq37s6mQg
+    sig: ed25519:-3c8KtIF7owluSV_uSM77bOJi68z3ewgu1UzxebQ9D2zLcmS634M6lsa5xbXxKFUjFS1zdqK8nBZ7ORu0RM8CQ
+
+agents:
+  agent.create_mixologist_agent.1:
+    type: factory
+    models: [gemini-2.5-flash]
+    tools: [cocktail_rag_retrieval]
+    params:
+      name: mixologist_agent
+      description: Creates unique cocktail recipes and searches existing recipes for inspiration
+      instruction: get_mixologist_instructions()
+      function: create_mixologist_agent
+      instance: agent.create_mixologist_agent
+  dosator:
+    type: instance
+    models: [gemini-2.5-flash]
+    tools: [scale_tool, convert_tool, alcohol_tool]
+    params:
+      name: dosator_agent
+      description: Handles cocktail recipe mathematics, scaling, and calculations
+      instruction: get_dosator_instructions()
+      input_schema: CalculationRequest
+      output_schema: CalculationResponse
+      output_key: calculation_result
+      before_tool_callback: validate_orchestrator_params
+      after_agent_callback: log_agent_execution
+      after_tool_callback: log_tool_execution
+      function: create_dosator_agent
+  inspiration_search:
+    type: instance
+    models: [gemini-2.5-flash]
+    tools: [google_search]
+    params:
+      name: inspiration_search_agent
+      description: Searches for cultural references, character styles, and cocktail trends
+      instruction: get_inspiration_search_instructions()
+      input_schema: InspirationSearchRequest
+      output_key: inspiration_results
+      before_tool_callback: validate_orchestrator_params
+      after_agent_callback: log_agent_execution
+      after_tool_callback: log_tool_execution
+      function: create_inspiration_search_agent
+  mixologist:
+    type: instance
+    models: [gemini-2.5-flash]
+    tools: [cocktail_rag_retrieval]
+    params:
+      name: mixologist_agent
+      description: Creates unique cocktail recipes and searches existing recipes for inspiration
+      instruction: get_mixologist_instructions()
+      input_schema: CocktailRequest
+      output_schema: CocktailResponse
+      output_key: cocktail_recipe
+      before_tool_callback: validate_orchestrator_params
+      after_agent_callback: log_agent_execution
+      after_tool_callback: log_tool_execution
+      function: create_mixologist_agent
+  root_agent:
+    type: instance
+    models: [gemini-2.5-flash]
+    tools: [vision_tool, inspiration_tool, mixologist_tool, dosator_tool]
+    params:
+      name: master_bartender_orchestrator
+      description: Master Bartender Orchestrator coordinating specialized cocktail agents
+      instruction: get_orchestrator_instructions()
+      before_tool_callback: validate_orchestrator_params
+      after_agent_callback: log_agent_execution
+      after_tool_callback: log_tool_execution
+      function: create_orchestrator_agent
+  vision_analyzer:
+    type: instance
+    models: [gemini-2.0-flash-exp]
+    params:
+      name: vision_analyzer
+      description: Analyzes images for cocktail inspiration, extracting colors, mood, and atmosphere
+      instruction: get_vision_analyzer_instructions()
+      input_schema: VisionAnalysisRequest
+      output_schema: VisionAnalysisResponse
+      output_key: vision_analysis
+      after_agent_callback: log_agent_execution
+      function: create_vision_analyzer
+
+models:
+  gemini-2.0-flash-exp:
+    type: literal
+    agents: [vision_analyzer]
+  gemini-2.5-flash:
+    type: literal
+    agents: [mixologist, agent.create_mixologist_agent.1, inspiration_search, dosator, root_agent]
+
+tools:
+  alcohol_tool:
+    type: function
+    agents: [dosator]
+  cocktail_rag_retrieval:
+    type: function
+    agents: [mixologist, agent.create_mixologist_agent.1]
+  convert_tool:
+    type: function
+    agents: [dosator]
+  dosator_tool:
+    type: agent
+    agents: [dosator, root_agent]
+    params:
+      wrapper: AgentTool
+      agent: dosator
+  google_search:
+    type: module
+    agents: [inspiration_search]
+  inspiration_tool:
+    type: agent
+    agents: [inspiration_search, root_agent]
+    params:
+      wrapper: AgentTool
+      agent: inspiration_search
+  mixologist_tool:
+    type: agent
+    agents: [mixologist, root_agent]
+    params:
+      wrapper: AgentTool
+      agent: mixologist
+  scale_tool:
+    type: function
+    agents: [dosator]
+  vision_tool:
+    type: agent
+    agents: [vision_analyzer, root_agent]
+    params:
+      wrapper: AgentTool
+      agent: vision_analyzer
+
+imports:
+  AdkApp: vertexai.preview.reasoning_engines.AdkApp
+  agent: agent
+  Agent: google.adk.agents.Agent
+  agent_engines: vertexai.agent_engines
+  AgentTool: google.adk.tools.agent_tool.AgentTool
+  Any: typing.Any
+  asyncio: asyncio
+  BaseModel: pydantic.BaseModel
+  BaseTool: google.adk.tools.base_tool.BaseTool
+  CalculationRequest: schemas.CalculationRequest
+  CalculationResponse: schemas.CalculationResponse
+  CallbackContext: google.adk.agents.callback_context.CallbackContext
+  CocktailRequest: schemas.CocktailRequest
+  CocktailResponse: schemas.CocktailResponse
+  create_dosator_agent: dosator.create_dosator_agent
+  create_inspiration_search_agent: inspiration_search.create_inspiration_search_agent
+  create_mixologist_agent: mixologist.create_mixologist_agent
+  create_orchestrator_agent: agents.orchestrator.create_orchestrator_agent
+  create_vision_analyzer: vision_analyzer.create_vision_analyzer
+  Dict: typing.Dict
+  Enum: enum.Enum
+  Field: pydantic.Field
+  FunctionTool: google.adk.tools.FunctionTool
+  get_dosator_instructions: prompts.get_dosator_instructions
+  get_inspiration_search_instructions: prompts.get_inspiration_search_instructions
+  get_mixologist_instructions: prompts.get_mixologist_instructions
+  get_orchestrator_instructions: prompts.get_orchestrator_instructions
+  get_vision_analyzer_instructions: prompts.get_vision_analyzer_instructions
+  google_search: google.adk.tools.google_search
+  InMemoryRunner: google.adk.runners.InMemoryRunner
+  InspirationSearchRequest: schemas.InspirationSearchRequest
+  InspirationType: bartender.schemas.InspirationType
+  List: typing.List
+  load_dotenv: dotenv.load_dotenv
+  log_agent_execution: callbacks.log_agent_execution
+  log_tool_execution: callbacks.log_tool_execution
+  logging: logging
+  Optional: typing.Optional
+  os: os
+  rag: vertexai.preview.rag
+  root_agent: bartender.agent.root_agent
+  set_key: dotenv.set_key
+  ToolContext: google.adk.tools.tool_context.ToolContext
+  types: google.genai.types
+  validate_orchestrator_params: callbacks.validate_orchestrator_params
+  vertexai: vertexai
+  VertexAiRagRetrieval: google.adk.tools.retrieval.vertex_ai_rag_retrieval.VertexAiRagRetrieval
+  VisionAnalysisRequest: schemas.VisionAnalysisRequest
+  VisionAnalysisResponse: schemas.VisionAnalysisResponse
+
+functions:
+  _apply_validation_rules:
+    type: sync
+    module: bartender.callbacks
+    args: [tool_name, args, rules]
+    params:
+      returns: Optional[Dict]
+  _get_default_validation_rules:
+    type: sync
+    module: bartender.callbacks
+    params:
+      returns: Dict
+  add_tool_validation_rule:
+    type: sync
+    module: bartender.callbacks
+    args: [tool_context, tool_name, param_name, rule]
+    params:
+      returns: None
+  calculate_alcohol_content:
+    type: sync
+    module: bartender.agents.dosator
+    args: [volume_ml, abv_percent]
+    params:
+      returns: dict
+  convert_measurements:
+    type: sync
+    module: bartender.agents.dosator
+    args: [amount, from_unit, to_unit]
+    params:
+      returns: dict
+  create_dosator_agent:
+    type: sync
+    module: bartender.agents.dosator
+    params:
+      returns: Agent
+  create_inspiration_search_agent:
+    type: sync
+    module: bartender.agents.inspiration_search
+    params:
+      returns: Agent
+  create_mixologist_agent:
+    type: sync
+    module: bartender.agents.creative_generator
+    params:
+      returns: Agent
+  create_orchestrator_agent:
+    type: sync
+    module: bartender.agents.orchestrator
+    params:
+      returns: Agent
+  create_vision_analyzer:
+    type: sync
+    module: bartender.agents.vision_analyzer
+    params:
+      returns: Agent
+  example_character_style_cocktail:
+    type: async
+    module: bartender.examples
+  example_classic_modification:
+    type: async
+    module: bartender.examples
+  example_image_based_cocktail:
+    type: async
+    module: bartender.examples
+  example_recipe_scaling:
+    type: async
+    module: bartender.examples
+  get_dosator_instructions:
+    type: sync
+    module: bartender.prompts
+    params:
+      returns: str
+  get_inspiration_search_instructions:
+    type: sync
+    module: bartender.prompts
+    params:
+      returns: str
+  get_mixologist_instructions:
+    type: sync
+    module: bartender.prompts
+    params:
+      returns: str
+  get_orchestrator_instructions:
+    type: sync
+    module: bartender.prompts
+    params:
+      returns: str
+  get_vision_analyzer_instructions:
+    type: sync
+    module: bartender.prompts
+    params:
+      returns: str
+  log_agent_execution:
+    type: sync
+    module: bartender.callbacks
+    args: [callback_context]
+    params:
+      returns: Optional[types.Content]
+  log_tool_execution:
+    type: sync
+    module: bartender.callbacks
+    args: [tool, args, tool_context, tool_response]
+    params:
+      returns: Optional[Dict]
+  run_all_examples:
+    type: async
+    module: bartender.examples
+  scale_recipe:
+    type: sync
+    module: bartender.agents.dosator
+    args: [original_servings, target_servings, ingredients]
+    params:
+      returns: dict
+  update_env_file:
+    type: sync
+    module: deployment.deploy
+    args: [agent_engine_id, env_file_path]
+  update_validation_rules:
+    type: sync
+    module: bartender.callbacks
+    args: [tool_context, new_rules]
+    params:
+      returns: None
+  validate_orchestrator_params:
+    type: sync
+    module: bartender.callbacks
+    args: [tool, args, tool_context]
+    params:
+      returns: Optional[Dict]
+
+variables:
+  DOSATOR_MODEL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [bartender.agents.dosator]
+  GOOGLE_CLOUD_LOCATION:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [deployment.deploy]
+  GOOGLE_CLOUD_PROJECT:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [deployment.deploy]
+  INSPIRATION_SEARCH_MODEL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [bartender.agents.inspiration_search]
+  MIXOLOGIST_MODEL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [bartender.agents.mixologist, bartender.agents.creative_generator]
+  ORCHESTRATOR_MODEL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [bartender.agents.orchestrator]
+  RAG_CORPUS:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [bartender.agents.mixologist, bartender.agents.creative_generator]
+  STAGING_BUCKET:
+    type: env
+    params:
+      caller: [os.getenv]
+      path: [deployment.deploy]
+  VISION_ANALYZER_MODEL:
+    type: env
+    params:
+      caller: [os.environ.get]
+      path: [bartender.agents.vision_analyzer]
+
+files:
+  .env:
+    type: pattern
+    actions: [read]
+    params:
+      caller: [os.path.join]
+      pattern: [os.path.dirname(), "..", .env]
